@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Swarnakalpa — Luxury Jewellery Billing Core</title>
+    <meta name="theme-color" content="#062419">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #03140e; --surface-solid: #062419; --surface-card: #0a3324; --surface-accent: #0f4431;
+            --gold-bright: #f0cc6c; --gold-matte: #cda243; --gold-glow: rgba(240, 204, 108, 0.15);
+            --text-primary: #f2f7f5; --text-secondary: #93b3a7; --text-muted: #567e70; --accent-red: #ff5a5a;
+            --radius-xl: 24px; --radius-lg: 16px; --radius-md: 12px; --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-deep); color: var(--text-primary); overflow-x: hidden; overflow-y: scroll; min-height: 100vh; }
+        .phone-wrapper { max-width: 460px; margin: 0 auto; background-color: var(--bg-deep); min-height: 100vh; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 60px rgba(0,0,0,0.8); border-left: 1px solid var(--surface-accent); border-right: 1px solid var(--surface-accent); }
+        header { background: linear-gradient(180deg, rgba(3,20,14,0.95) 0%, rgba(3,20,14,0.8) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 24px 20px 20px 20px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--surface-card); }
+        .brand-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .brand-title { font-family: 'Cinzel', serif; font-size: 19pt; font-weight: 800; letter-spacing: 2px; background: linear-gradient(135deg, #fff 30%, var(--gold-bright) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .live-indicator { display: flex; align-items: center; gap: 6px; background: rgba(240, 204, 108, 0.08); border: 1px solid rgba(240, 204, 108, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 8.5pt; font-weight: 600; color: var(--gold-bright); letter-spacing: 0.5px; text-transform: uppercase; }
+        .live-indicator::before { content: ''; width: 6px; height: 6px; background-color: #52ec9b; border-radius: 50%; box-shadow: 0 0 8px #52ec9b; display: inline-block; }
+        .global-rate-box { background: linear-gradient(145deg, var(--surface-solid), var(--surface-card)); border: 1px solid rgba(240, 204, 108, 0.15); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .rate-label-group { display: flex; flex-direction: column; gap: 2px; }
+        .rate-label-group span { font-size: 8.5pt; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .rate-label-group strong { font-family: 'Cinzel', serif; font-size: 13pt; color: var(--gold-bright); }
+        .rate-input-wrapper { position: relative; max-width: 160px; }
+        .rate-input-wrapper span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gold-matte); font-weight: 600; }
+        .rate-input-wrapper input { width: 100%; background: var(--bg-deep); border: 1px solid var(--surface-accent); border-radius: var(--radius-md); padding: 10px 10px 10px 28px; color: white; font-size: 12pt; font-weight: 700; text-align: right; }
+        .rate-input-wrapper input:focus { outline: none; border-color: var(--gold-bright); }
+        main { flex: 1; padding: 16px 20px 100px 20px; }
+        .app-view { display: none; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .app-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title-custom { font-family: 'Cinzel', serif; font-size: 11pt; color: var(--gold-bright); letter-spacing: 1.5px; margin: 12px 0 16px 4px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .section-title-custom::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--surface-accent), transparent); }
+        .purity-selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+        .purity-chip { background: var(--surface-solid); border: 1px solid var(--surface-accent); border-radius: var(--radius-md); padding: 12px 4px; text-align: center; cursor: pointer; }
+        .purity-chip.active { background: linear-gradient(135deg, var(--surface-card), var(--surface-solid)); border-color: var(--gold-bright); box-shadow: 0 0 10px var(--gold-glow); }
+        .purity-chip .karat { display: block; font-size: 13pt; font-weight: 700; color: var(--text-primary); font-family: 'Cinzel', serif; }
+        .purity-chip.active .karat { color: var(--gold-bright); }
+        .purity-chip .fineness { display: block; font-size: 7.5pt; color: var(--text-secondary); margin-top: 2px; }
+        .form-card-box { background: linear-gradient(180deg, var(--surface-solid) 0%, rgba(6,36,25,0.6) 100%); border: 1px solid var(--surface-card); border-radius: var(--radius-xl); padding: 20px; margin-bottom: 24px; }
+        .input-row-twin { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        .input-group-custom { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .input-group-custom.no-margin { margin-bottom: 0; }
+        .input-group-custom label { font-size: 8.5pt; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; }
+        .field-box-wrapper { position: relative; display: flex; align-items: center; }
+        .field-box-wrapper input { width: 100%; background: rgba(3,20,14,0.6); border: 1px solid var(--surface-accent); border-radius: var(--radius-md); padding: 12px 40px 12px 14px; color: white; font-size: 12pt; font-weight: 600; }
+        .field-box-wrapper .unit-tag { position: absolute; right: 14px; font-size: 9.5pt; font-weight: 600; color: var(--text-muted); }
+        .making-type-toggle { display: flex; background: var(--bg-deep); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--surface-accent); margin-bottom: 12px; }
+        .making-toggle-btn { flex: 1; background: transparent; border: none; color: var(--text-secondary); font-size: 8.5pt; font-weight: 600; padding: 8px 4px; border-radius: 8px; cursor: pointer; text-transform: uppercase; }
+        .making-toggle-btn.active { background: var(--surface-card); color: var(--gold-bright); }
+        .receipt-ticket-container { position: relative; background: #fffefb; color: #111e19; border-radius: var(--radius-lg); padding: 24px 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.4); margin-top: 28px; overflow: hidden; }
+        .receipt-ticket-container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: repeating-linear-gradient(90deg, transparent, transparent 4px, #fffefb 4px, #fffefb 12px), linear-gradient(135deg, var(--gold-matte), var(--gold-bright)); }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #cbdad5; padding-bottom: 14px; margin-bottom: 16px; }
+        .receipt-header h3 { font-family: 'Cinzel', serif; font-size: 11pt; letter-spacing: 1.5px; color: #062419; text-transform: uppercase; }
+        .receipt-header p { font-size: 8pt; color: #61776f; margin-top: 2px; }
+        .receipt-ledger-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 9.5pt; color: #2c443c; font-weight: 500; }
+        .receipt-ledger-line.bold-meta { font-weight: 700; color: #062419; }
+        .receipt-ledger-line .line-label-detail { font-size: 8pt; color: #61776f; display: block; font-weight: 400; }
+        .receipt-divider-line { height: 1px; border-bottom: 1px dashed #cbdad5; margin: 12px 0; }
+        .receipt-total-block { background: #f4f9f6; border-radius: var(--radius-md); padding: 14px 16px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e1ede9; }
+        .receipt-total-block span { font-size: 10pt; font-weight: 700; text-transform: uppercase; color: #062419; }
+        .receipt-total-block strong { font-family: 'Cinzel', serif; font-size: 16pt; font-weight: 800; color: #062419; }
+        .huid-badge-print { display: inline-flex; align-items: center; gap: 4px; font-size: 7.5pt; background: #e1ede9; color: #0a3324; padding: 2px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+        .matrix-grid { display: flex; flex-direction: column; gap: 12px; }
+        .matrix-card { background: linear-gradient(90deg, var(--surface-solid), var(--surface-card)); border-left: 4px solid var(--gold-matte); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .matrix-meta h4 { font-family: 'Cinzel', serif; font-size: 12pt; color: var(--gold-bright); }
+        .matrix-meta p { font-size: 8.5pt; color: var(--text-secondary); margin-top: 2px; }
+        .matrix-value-output { text-align: right; }
+        .matrix-value-output strong { font-size: 14pt; font-weight: 700; color: var(--text-primary); }
+        .matrix-value-output p { font-size: 8pt; color: var(--text-muted); }
+        nav.bottom-dock-nav { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(360deg, #020d09 0%, rgba(3,20,14,0.96) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--surface-card); padding: 12px 14px; display: flex; justify-content: space-around; z-index: 110; }
+        .nav-item-target { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 6px 12px; border-radius: var(--radius-md); }
+        .nav-item-target.active { color: var(--gold-bright); background: rgba(240, 204, 108, 0.05); }
+        .nav-item-target svg { width: 20px; height: 20px; fill: currentColor; }
+        .nav-item-target span { font-size: 8pt; font-weight: 600; text-transform: uppercase; }
+        .gold-highlight-text { color: var(--gold-bright) !important; }
+    </style>
+</head>
+<body>
+<div class="phone-wrapper">
+    <header>
+        <div class="brand-container"><h1 class="brand-title">SWARNAKALPA</h1><div class="live-indicator">Live 24K</div></div>
+        <div class="global-rate-box">
+            <div class="rate-label-group"><span>Base Gold Rate</span><strong>10 Grams / INR</strong></div>
+            <div class="rate-input-wrapper"><span>₹</span><input type="number" id="baseGoldRateInput" value="78500" step="50" oninput="triggerGlobalRecalculations()"></div>
+        </div>
+    </header>
+    <main>
+        <div id="view_invoice" class="app-view active">
+            <h2 class="section-title-custom">Retail Ornament Pricing</h2>
+            <div class="purity-selector-grid">
+                <div class="purity-chip active" onclick="switchInvoiceKarat(22, this)"><span class="karat">22K</span><span class="fineness">91.6% Pure</span></div>
+                <div class="purity-chip" onclick="switchInvoiceKarat(18, this)"><span class="karat">18K</span><span class="fineness">75.0% Pure</span></div>
+                <div class="purity-chip" onclick="switchInvoiceKarat(14, this)"><span class="karat">14K</span><span class="fineness">58.5% Pure</span></div>
+                <div class="purity-chip" onclick="switchInvoiceKarat(24, this)"><span class="karat">24K</span><span class="fineness">99.9% Pure</span></div>
+            </div>
+            <div class="form-card-box">
+                <div class="input-row-twin">
+                    <div class="input-group-custom"><label>Gross Wt.</label><div class="field-box-wrapper"><input type="number" id="invGrossWt" value="14.250" step="0.001" oninput="calculateComprehensiveInvoice()"><span class="unit-tag">g</span></div></div>
+                    <div class="input-group-custom"><label>Stone Wt.</label><div class="field-box-wrapper"><input type="number" id="invStoneWt" value="0.450" step="0.001" oninput="calculateComprehensiveInvoice()"><span class="unit-tag">g</span></div></div>
+                </div>
+                <div class="input-row-twin">
+                    <div class="input-group-custom"><label>Wastage</label><div class="field-box-wrapper"><input type="number" id="invWastagePct" value="12" step="0.1" oninput="calculateComprehensiveInvoice()"><span class="unit-tag">%</span></div></div>
+                    <div class="input-group-custom"><label>Stone Value</label><div class="field-box-wrapper"><input type="number" id="invStoneVal" value="3500" step="50" oninput="calculateComprehensiveInvoice()"><span class="unit-tag">₹</span></div></div>
+                </div>
+                <div class="input-group-custom no-margin">
+                    <label>Making Charges</label>
+                    <div class="making-type-toggle">
+                        <button type="button" id="makingModePerGram" class="making-toggle-btn active" onclick="switchMakingChargeMode('per_gram')">Per Gram</button>
+                        <button type="button" id="makingModePct" class="making-toggle-btn" onclick="switchMakingChargeMode('percentage')">Percentage %</button>
+                        <button type="button" id="makingModeFlat" class="making-toggle-btn" onclick="switchMakingChargeMode('flat')">Flat Total</button>
+                    </div>
+                    <div class="field-box-wrapper"><input type="number" id="invMakingRate" value="450" step="5" oninput="calculateComprehensiveInvoice()"><span class="unit-tag" id="invMakingUnitIndicator">₹/g</span></div>
+                </div>
+            </div>
+            <h2 class="section-title-custom">Live Breakup Voucher</h2>
+            <div class="receipt-ticket-container">
+                <div class="receipt-header"><h3>Provisional Estimation Slip</h3><p id="receiptTimestamp">Swarnakalpa Core</p></div>
+                <div class="receipt-ledger-line"><div><span>Calculated Metal Rate</span><span class="line-label-detail" id="receiptKaratLabel">22K Purity Base</span></div><span id="outReceiptMetalRate">₹0.00 / g</span></div>
+                <div class="receipt-ledger-line"><div><span>Net Gold Weight</span><span class="line-label-detail">Gross minus Stone Weight</span></div><span id="outReceiptNetWt">0.000 g</span></div>
+                <div class="receipt-ledger-line"><div><span>Raw Gold Metal Value</span><span class="line-label-detail">Net Weight &times; Gram Rate</span></div><span id="outReceiptGoldVal">₹0.00</span></div>
+                <div class="receipt-ledger-line"><div><span>Wastage Valuation</span><span class="line-label-detail" id="receiptWastagePctLabel">12% Traditional Loss</span></div><span id="outReceiptWastageVal">₹0.00</span></div>
+                <div class="receipt-ledger-line"><div><span>Making Charges</span><span class="line-label-detail" id="receiptMakingBreakdownLabel">Calculated Fee</span></div><span id="outReceiptMakingVal">₹0.00</span></div>
+                <div class="receipt-ledger-line"><div><span>Gemstones Value</span><span class="line-label-detail">Flat Valuation Entry</span></div><span id="outReceiptStoneVal">₹0.00</span></div>
+                <div class="receipt-divider-line"></div>
+                <div class="receipt-ledger-line bold-meta"><span>Taxable Subtotal</span><span id="outReceiptSubtotal">₹0.00</span></div>
+                <div class="receipt-ledger-line"><div><span>Statutory GST Levy</span><span class="line-label-detail">Central + State @ 3.0%</span></div><span id="outReceiptGstAmount">₹0.00</span></div>
+                <div class="receipt-ledger-line"><div><span>BIS Identification Fee</span><span class="line-label-detail">Govt HUID Standard</span></div><span>₹53.10</span></div>
+                <div class="receipt-total-block"><div><span>Grand Payable Total</span><div><span class="huid-badge-print">✓ BIS 916 Hallmarked</span></div></div><strong id="outReceiptGrandTotal">₹0.00</strong></div>
+            </div>
+        </div>
+        <div id="view_exchange" class="app-view">
+            <h2 class="section-title-custom">Meltdown & Exchange Assaying</h2>
+            <div class="form-card-box">
+                <div class="input-group-custom"><label>Old Gold Gross Mass Received</label><div class="field-box-wrapper"><input type="number" id="exchGrossWt" value="10.000" step="0.001" oninput="calculateGoldExchangePayout()"><span class="unit-tag">g</span></div></div>
+                <div class="input-row-twin">
+                    <div class="input-group-custom"><label>Assayed Purity / Touch</label><div class="field-box-wrapper"><input type="number" id="exchTouch" value="82.0" step="0.1" oninput="calculateGoldExchangePayout()"><span class="unit-tag">%</span></div></div>
+                    <div class="input-group-custom"><label>Exchange Value Policy</label><div class="field-box-wrapper"><input type="number" id="exchPolicyPct" value="97" step="0.5" oninput="calculateGoldExchangePayout()"><span class="unit-tag">%</span></div></div>
+                </div>
+            </div>
+            <h2 class="section-title-custom">Valuation Matrix Outcome</h2>
+            <div class="form-card-box" style="background: linear-gradient(135deg, var(--surface-card), var(--surface-solid)); border-color: rgba(240,204,108,0.2);">
+                <div class="receipt-ledger-line"><span style="color: var(--text-secondary);">Calculated Fine 24K Content</span><strong id="outExchFineWt" class="gold-highlight-text">0.000 g</strong></div>
+                <div class="receipt-divider-line" style="border-color: var(--surface-accent);"></div>
+                <div class="receipt-ledger-line"><span style="color: var(--text-secondary);">100% Market Metal Value</span><span id="outExchRawValue" style="font-weight: 600;">₹0.00</span></div>
+                <div class="receipt-divider-line" style="border-color: var(--surface-accent);"></div>
+                <div class="receipt-ledger-line" style="margin-bottom: 0; padding-top: 4px;">
+                    <div><span style="color: var(--gold-bright); font-weight: 700; font-size: 11pt;">Net Counter Credit Payout</span><span class="line-label-detail" style="color: var(--text-muted); margin-top: 2px;">After exchange policy deduction</span></div>
+                    <strong id="outExchNetPayout" style="font-size: 15pt; color: #52ec9b; font-family: 'Cinzel', serif;">₹0.00</strong>
+                </div>
+            </div>
+        </div>
+        <div id="view_matrix" class="app-view">
+            <h2 class="section-title-custom">Indian Standard Purity Directory</h2>
+            <div class="matrix-grid">
+                <div class="matrix-card"><div class="matrix-meta"><h4>24K Pure Gold</h4><p>999 Fine Gold Bullion standard</p></div><div class="matrix-value-output"><strong id="matrixRate24K">₹0.00</strong><p>per single gram</p></div></div>
+                <div class="matrix-card" style="border-left-color: #52ec9b;"><div class="matrix-meta"><h4>22K Hallmarked</h4><p>916 Traditional Jewelry standard</p></div><div class="matrix-value-output"><strong id="matrixRate22K" class="gold-highlight-text">₹0.00</strong><p>per single gram</p></div></div>
+                <div class="matrix-card"><div class="matrix-meta"><h4>18K Luxury Diamond-Set</h4><p>750 High Tensile standard</p></div><div class="matrix-value-output"><strong id="matrixRate18K">₹0.00</strong><p>per single gram</p></div></div>
+                <div class="matrix-card"><div class="matrix-meta"><h4>14K Budget Wear</h4><p>585 Lightweight standard</p></div><div class="matrix-value-output"><strong id="matrixRate14K">₹0.00</strong><p>per single gram</p></div></div>
+            </div>
+        </div>
+    </main>
+    <nav class="bottom-dock-nav">
+        <button type="button" id="navBtn_invoice" class="nav-item-target active" onclick="navigateActiveViewport('invoice')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><span>Billing Calc</span></button>
+        <button type="button" id="navBtn_exchange" class="nav-item-target" onclick="navigateActiveViewport('exchange')"><svg viewBox="0 0 24 24"><path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/></svg><span>Melt Exchange</span></button>
+        <button type="button" id="navBtn_matrix" class="nav-item-target" onclick="navigateActiveViewport('matrix')"><svg viewBox="0 0 24 24"><path d="M4 15h7v6H4zm0-7h7v6H4zm0-7h7v6H4zm8 14h8v6h-8zm0-7h8v6h-8zm0-7h8v6h-8z"/></svg><span>Purity Rates</span></button>
+    </nav>
+</div>
+<script>
+    const AppState = { currentModuleView: 'invoice', selectedInvoiceKarat: 22, makingChargeCalculationMode: 'per_gram' };
+    function formatCurrencyINR(val) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(val); }
+    function navigateActiveViewport(key) {
+        AppState.currentModuleView = key;
+        document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item-target').forEach(el => el.classList.remove('active'));
+        document.getElementById(`view_${key}`).classList.add('active');
+        document.getElementById(`navBtn_${key}`).classList.add('active');
+        triggerGlobalRecalculations();
+    }
+    function switchInvoiceKarat(k, target) {
+        AppState.selectedInvoiceKarat = k;
+        document.querySelectorAll('.purity-chip').forEach(el => el.classList.remove('active'));
+        target.classList.add('active');
+        triggerGlobalRecalculations();
+    }
+    function switchMakingChargeMode(mode) {
+        AppState.makingChargeCalculationMode = mode;
+        document.querySelectorAll('.making-toggle-btn').forEach(el => el.classList.remove('active'));
+        const lbl = document.getElementById('invMakingUnitIndicator');
+        const inp = document.getElementById('invMakingRate');
+        if (mode === 'per_gram') {
+            document.getElementById('makingModePerGram').classList.add('active'); lbl.innerText = '₹ / g';
+            if(inp.value > 1000 || inp.value == 12) inp.value = 450;
+        } else if (mode === 'percentage') {
+            document.getElementById('makingModePct').classList.add('active'); lbl.innerText = '%'; inp.value = 12;
+        } else if (mode === 'flat') {
+            document.getElementById('makingModeFlat').classList.add('active'); lbl.innerText = '₹ Total';
+            if(inp.value < 100) inp.value = 4500;
+        }
+        calculateComprehensiveInvoice();
+    }
+    function triggerGlobalRecalculations() {
+        const raw10g = parseFloat(document.getElementById('baseGoldRateInput').value) || 0;
+        const perG = raw10g / 10;
+        document.getElementById('matrixRate24K').innerText = formatCurrencyINR(perG);
+        document.getElementById('matrixRate22K').innerText = formatCurrencyINR(perG * 0.916);
+        document.getElementById('matrixRate18K').innerText = formatCurrencyINR(perG * 0.750);
+        document.getElementById('matrixRate14K').innerText = formatCurrencyINR(perG * 0.585);
+        if (AppState.currentModuleView === 'invoice') calculateComprehensiveInvoice();
+        else if (AppState.currentModuleView === 'exchange') calculateGoldExchangePayout();
+    }
+    function calculateComprehensiveInvoice() {
+        const raw10g = parseFloat(document.getElementById('baseGoldRateInput').value) || 0;
+        const rate24K = raw10g / 10;
+        let pCoeff = 0.916, pLabel = "22K Purity (916)";
+        if (AppState.selectedInvoiceKarat === 18) { pCoeff = 0.750; pLabel = "18K Purity (750)"; }
+        else if (AppState.selectedInvoiceKarat === 14) { pCoeff = 0.585; pLabel = "14K Purity (585)"; }
+        else if (AppState.selectedInvoiceKarat === 24) { pCoeff = 0.999; pLabel = "24K Fine Gold (999)"; }
+        const gRate = rate24K * pCoeff;
+        const gross = parseFloat(document.getElementById('invGrossWt').value) || 0;
+        const stone = parseFloat(document.getElementById('invStoneWt').value) || 0;
+        const wastage = parseFloat(document.getElementById('invWastagePct').value) || 0;
+        const stoneV = parseFloat(document.getElementById('invStoneVal').value) || 0;
+        const mRate = parseFloat(document.getElementById('invMakingRate').value) || 0;
+        const netW = Math.max(0, gross - stone);
+        const metalV = netW * gRate;
+        const wasteV = metalV * (wastage / 100);
+        let makeV = 0, mStr = "";
+        if (AppState.makingChargeCalculationMode === 'per_gram') { makeV = netW * mRate; mStr = `O₹${mRate}/g &times; ${netW.toFixed(3)}g`; }
+        else if (AppState.makingChargeCalculationMode === 'percentage') { makeV = metalV * (mRate / 100); mStr = `${mRate}% of Metal Base`; }
+        else if (AppState.makingChargeCalculationMode === 'flat') { makeV = mRate; mStr = "Fixed Craft Fee"; }
+        const sub = metalV + wasteV + makeV + stoneV;
+        const gst = sub * 0.03; const cuid = 53.10; const grand = sub + gst + cuid;
+        document.getElementById('receiptKaratLabel').innerText = pLabel;
+        document.getElementById('outReceiptMetalRate').innerText = `${formatCurrencyINR(gRate)} / g`;
+        document.getElementById('outReceiptNetWt').innerText = `${netW.toFixed(3)} g`;
+        document.getElementById('outReceiptGoldVal').innerText = formatCurrencyINR(metalV);
+        document.getElementById('receiptWastagePctLabel').innerText = `${wastage}% traditional trade loss`;
+        document.getElementById('outReceiptWastageVal').innerText = formatCurrencyINR(wasteV);
+        document.getElementById('receiptMakingBreakdownLabel').innerHTML = mStr;
+        document.getElementById('outReceiptMakingVal').innerText = formatCurrencyINR(makeV);
+        document.getElementById('outReceiptStoneVal').innerText = formatCurrencyINR(stoneV);
+        document.getElementById('outReceiptSubtotal').innerText = formatCurrencyINR(sub);
+        document.getElementById('outReceiptGstAmount').innerText = formatCurrencyINR(gst);
+        document.getElementById('outReceiptGrandTotal').innerText = formatCurrencyINR(grand);
+    }
+    function calculateGoldExchangePayout() {
+        const raw10g = parseFloat(document.getElementById('baseGoldRateInput').value) || 0;
+        const perG = raw10g / 10;
+        const gross = parseFloat(document.getElementById('exchGrossWt').value) || 0;
+        const touch = parseFloat(document.getElementById('exchTouch').value) || 0;
+        const policy = parseFloat(document.getElementById('exchPolicyPct').value) || 0;
+        const fineW = gross * (touch / 100); const rawV = fineW * perG; const payout = rawV * (policy / 100);
+        document.getElementById('outExchFineWt').innerText = `${fineW.toFixed(3)} g`;
+        document.getElementById('outExchRawValue').innerText = formatCurrencyINR(rawV);
+        document.getElementById('outExchNetPayout').innerText = formatCurrencyINR(payout);
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        const dt = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('receiptTimestamp').innerText = `Swarnakalpa Estimate — ${dt}`;
+        triggerGlobalRecalculations();
+    });
+</script>
+</body>
+</html>
